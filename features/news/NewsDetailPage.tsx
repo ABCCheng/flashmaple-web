@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Dot, Eye, ImageUp, Link, LoaderCircle, Share, Share2, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Dot, Eye, ImageUp, Link, Share, Share2, Star } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -28,6 +28,7 @@ import { scrollAppToTop } from "@/lib/app-scroll";
 import { optimizeRemoteImageUrl } from "@/lib/image-url";
 import { getNewsSourceIconUrl } from "@/lib/news-source-icon";
 import { AudioPlayButton } from "@/components/audio/AudioPlayButton";
+import styles from "./ShareDrawer.module.css";
 
 function safeExternalUrl(value: string | null | undefined) {
   if (!value) return null;
@@ -675,14 +676,19 @@ export function NewsDetailPage({ id }: { id: number }) {
         onOpenChange={setShareOpen}
         title={<span className="block text-center">{dictionary.newsDetail.shareMessage}</span>}
         showCloseButton={false}
-        className="top-auto bottom-0 left-0 translate-x-0 translate-y-0 max-w-none rounded-t-2xl rounded-b-none sm:left-1/2 sm:max-w-md sm:-translate-x-1/2"
+        className={cn(
+          styles.drawer,
+          // Override the app shell's vertical centering so bottom-0 doesn't stretch the drawer.
+          "top-auto! bottom-0 left-0 max-w-none translate-x-0 translate-y-0 gap-3 rounded-t-[20px] rounded-b-none pt-5 pb-[max(1.25rem,calc(var(--app-safe-bottom)+0.5rem))] sm:max-w-none",
+        )}
       >
-        <div className="flex justify-center gap-5">
+        <div className="mx-auto mt-2 grid w-full max-w-63 grid-cols-3 justify-items-center">
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="size-14 rounded-full text-foreground"
+            className={cn(styles.imageButton, "size-13 rounded-full text-foreground")}
+            aria-busy={xImageLoading}
             aria-label="X"
             disabled={shareBusy || !xImageReady}
             onClick={handleXShare}
@@ -694,7 +700,8 @@ export function NewsDetailPage({ id }: { id: number }) {
             type="button"
             variant="outline"
             size="icon"
-            className="size-14 rounded-full text-[#d3001c]"
+            className={cn(styles.imageButton, "size-13 rounded-full text-[#d3001c] dark:text-rose-400")}
+            aria-busy={rednoteImageLoading}
             disabled={shareBusy || !rednoteImageReady}
             aria-label={isChineseLocale ? redNoteLabel : shareImageLabel}
             onClick={handleRednoteShare}
@@ -710,7 +717,7 @@ export function NewsDetailPage({ id }: { id: number }) {
             type="button"
             variant="outline"
             size="icon"
-            className="size-14 rounded-full text-sky-500"
+            className="size-13 rounded-full text-sky-500"
             aria-label="Share"
             onClick={handleOtherShare}
           >
@@ -718,16 +725,11 @@ export function NewsDetailPage({ id }: { id: number }) {
             <span className="sr-only">Share</span>
           </Button>
         </div>
-        <div className="flex min-h-6 items-center justify-center gap-2 text-sm text-muted-foreground">
-            {rednoteImageLoading || xImageLoading ? (
-            <>
-              <LoaderCircle className="size-4 animate-spin" />
-              {dictionary.newsDetail.shareImageLoading}
-            </>
-          ) : rednoteImageFailed || xImageFailed ? (
-            dictionary.newsDetail.shareImageUnavailable
-          ) : null}
-        </div>
+        {(rednoteImageFailed || xImageFailed) && (
+          <p role="status" className="text-center text-sm text-muted-foreground">
+            {dictionary.newsDetail.shareImageUnavailable}
+          </p>
+        )}
       </AppModal>
     </div>
   );
