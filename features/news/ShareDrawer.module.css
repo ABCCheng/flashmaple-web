@@ -1,0 +1,41 @@
+.drawer[data-state="open"] {
+  animation: slideUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer[data-state="closed"] {
+  animation: slideDown 160ms ease-in forwards;
+}
+
+.imageButton[aria-busy="true"] {
+  position: relative;
+  opacity: 1;
+}
+
+.imageButton[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-top-color: currentColor;
+  border-radius: inherit;
+  animation: rotateRing 850ms linear infinite;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+}
+
+@keyframes slideDown {
+  to { transform: translateY(100%); }
+}
+
+@keyframes rotateRing {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[data-state],
+  .imageButton[aria-busy="true"]::after {
+    animation: none;
+  }
+}
