@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -38,11 +39,13 @@ const faqOrder = [0, 3, 1, 4, 2, 5] as const;
 const discoverMoreHref = "https://www.effortgo.xyz";
 
 export async function HomePage({ locale }: { locale: Locale }) {
+  // The news API is available to the running server, but may be unreachable during CI.
+  await connection();
   const headlines = await fetchHomeHeadlines(locale);
   const dictionary = dictionaries[locale];
   const copy = dictionary.homePage;
   const canonicalPath = homePath("/", locale);
-  const changelogHref = homePath("/changelog", locale);
+  const changelogHref = homePath("/change-log", locale);
   const appHref = localizePath("/", locale);
   const tagline = copy.title.match(/^(.*?)\s+[-—]\s+(.*)$/)?.[2] ?? copy.footer;
   const orderedFaq = faqOrder.map((index) => copy.faq[index]);

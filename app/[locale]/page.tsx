@@ -3,11 +3,7 @@ import type { Metadata } from "next";
 
 import { HomePage } from "@/features/home/HomePage";
 import { buildHomeMetadata } from "@/lib/seo";
-import { isLocale, locales, type Locale } from "@/lib/i18n";
-
-export function generateStaticParams() {
-  return locales.filter((locale) => locale !== "en").map((locale) => ({ locale }));
-}
+import { isLocale } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -17,5 +13,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocalizedHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <HomePage locale={locale as Locale} />;
+  return <HomePage locale={locale} />;
 }

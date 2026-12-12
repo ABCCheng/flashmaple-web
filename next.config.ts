@@ -50,7 +50,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/en", destination: "/", permanent: true },
-      { source: "/changelog", destination: "/en/changelog", permanent: true },
+      { source: "/changelog", destination: "/en/change-log", permanent: true },
+      { source: "/:locale/changelog", destination: "/:locale/change-log", permanent: true },
     ];
   },
   async rewrites() {

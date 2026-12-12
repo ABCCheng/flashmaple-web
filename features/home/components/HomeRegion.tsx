@@ -29,10 +29,13 @@ export function HomeRegionProvider({ locale, initialHeadlines, children }: {
   initialHeadlines: HomeHeadline[] | null;
   children: ReactNode;
 }) {
-  // Hydrate with the same news as the static HTML before reading the saved city.
+  // Hydrate with the server's news before reading the saved city.
   const region = useSyncExternalStore(subscribeRegion, getStoredRegion, () => DEFAULT_REGION);
   const regionLabel = regions.find((item) => item.code === region)?.label ?? region;
-  const [result, setResult] = useState<Feed | null>({ region: DEFAULT_REGION, headlines: initialHeadlines });
+  // A failed server request gets one client retry through the same flow as a city change.
+  const [result, setResult] = useState<Feed | null>(
+    initialHeadlines === null ? null : { region: DEFAULT_REGION, headlines: initialHeadlines },
+  );
   const feed = result?.region === region ? result : null;
 
   useEffect(() => {

@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const languages = publicAlternates("/changelog");
+  const languages = publicAlternates("/change-log");
   const canonical = languages[locale];
   const title = buildSiteTitle(dictionaries[locale].homePage.changelogNav);
   const description = "New features, improvements and fixes in each release of FlashMaple.";
