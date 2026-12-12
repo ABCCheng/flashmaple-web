@@ -5,60 +5,28 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Dot, FileText, Info, MessageSquare, ShieldCheck } from "lucide-react";
 import { AppField, AppLoadingOverlay, AppMobileBackHeader } from "@/components/app";
-import { FlashMapleLinkButton, EffortGoLinkButton } from "./WebSiteLinkButton";
+import { AboutContent } from "./AboutContent";
+import { getDocumentCopy } from "./public-documents";
 import { useLocaleContext } from "@/components/providers/locale-provider";
 import { showGlobalSnackbar } from "@/components/providers/snackbar-provider";
 import { Button } from "@/components/ui/button";
 import { feedback as submitFeedback, isValidEmail, normalizeEmail } from "@/lib/api/common";
 import type { Dictionary } from "@/lib/i18n";
 
-type AboutPanel = "privacy" | "terms" | "app" | "feedback";
 type FeedbackType = "bug" | "suggestion" | "other";
 
 const FEEDBACK_MAX_LENGTH = 1000;
 
-const sections = {
-  privacy: {
-    key: "privacyPolicy",
-    body: [
-      ["s1Title", "s1Body"],
-      ["s2Title", "s2Body"],
-      ["s3Title", "s3Body"],
-      ["s4Title", "s4Body"],
-    ],
-  },
-  terms: {
-    key: "termsPage",
-    body: [
-      ["s1Title", "s1Body"],
-      ["s2Title", "s2Body"],
-      ["s3Title", "s3Body"],
-      ["s4Title", "s4Body"],
-    ],
-  },
-  app: {
-    key: "aboutAppPage",
-    body: [
-      ["s1Title", "s1Body"],
-      ["s2Title", "s2Body"],
-      ["s3Title", "s3Body"],
-      ["s4Title", "s4Body"],
-      ["s5Title", "s5Body"],
-    ],
-  },
-} as const;
-
 export function AboutPage() {
   const { dictionary } = useLocaleContext();
   const searchParams = useSearchParams();
-  const panel = (searchParams.get("panel") || "app") as AboutPanel;
+  const panel = searchParams.get("panel") || "app";
 
   if (panel === "feedback") {
     return <FeedbackPanel dictionary={dictionary} />;
   }
 
-  const config = sections[panel] ?? sections.app;
-  const page = dictionary[config.key as keyof Dictionary] as Record<string, string>;
+  const page = getDocumentCopy(dictionary, panel === "privacy" || panel === "terms" ? panel : "about");
 
   return (
     <>
@@ -79,24 +47,7 @@ export function AboutPage() {
           </div>
         </header>
 
-        <div className="space-y-4">
-          {config.body.map(([titleKey, bodyKey]) => (
-            <section key={titleKey}>
-              <h2 className="text-lg font-semibold">{page[titleKey]}</h2>
-              <p className="mt-2 text-md leading-6 text-muted-foreground">
-                {panel === "app" && titleKey === "s5Title" ? (
-                  <>
-                    {page[bodyKey]}{" "}
-                    <FlashMapleLinkButton />{page.s5SentenceEnd}
-                    <br />
-                    {page.s5MoreApps}{" "}
-                    <EffortGoLinkButton />{page.s5SentenceEnd}
-                  </>
-                ) : page[bodyKey]}
-              </p>
-            </section>
-          ))}
-        </div>
+        <AboutContent page={page} />
         {panel === "app" ? (
           <footer className="mt-8 pb-4 text-center text-sm text-muted-foreground md:mt-10">
             <span className="inline-flex items-center">

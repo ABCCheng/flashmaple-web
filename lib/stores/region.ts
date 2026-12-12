@@ -18,7 +18,7 @@ export const REGION_CHANGE_EVENT = "flashmaple:region-change";
 
 let volatileRegion: RegionCode | null = null;
 
-function isRegion(value: string | null): value is RegionCode {
+export function isRegion(value: string | null): value is RegionCode {
   return regions.some((region) => region.code === value);
 }
 

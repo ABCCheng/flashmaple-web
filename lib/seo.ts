@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { defaultLocale, dictionaries, locales, type Locale } from "@/lib/i18n";
+import { defaultLocale, dictionaries, homePath, locales, type Locale } from "@/lib/i18n";
 import { PUBLIC_SITE_URL, SITE_NAME } from "@/lib/site";
 
 export function buildSiteTitle(label: string) {
@@ -13,21 +13,22 @@ export function buildShareTitle(label: string) {
   return normalizedLabel ? `【${SITE_NAME}】${normalizedLabel}` : `【${SITE_NAME}】`;
 }
 
+export function publicAlternates(path: string): Record<string, string> {
+  const languages = Object.fromEntries(
+    locales.map((locale) => [locale, new URL(homePath(path, locale), PUBLIC_SITE_URL).href])
+  );
+  return { ...languages, "x-default": languages[defaultLocale] };
+}
+
 export function buildHomeMetadata(locale: Locale): Metadata {
   const copy = dictionaries[locale].homePage;
-  const homeUrl = (nextLocale: Locale) => `${PUBLIC_SITE_URL}${nextLocale === defaultLocale ? "" : `/${nextLocale}`}`;
-  const canonical = homeUrl(locale);
+  const languages = publicAlternates("/");
+  const canonical = languages[locale];
 
   return {
     title: copy.seoTitle,
     description: copy.seoDescription,
-    alternates: {
-      canonical,
-      languages: {
-        "x-default": homeUrl(defaultLocale),
-        ...Object.fromEntries(locales.map((nextLocale) => [nextLocale, homeUrl(nextLocale)])),
-      },
-    },
+    alternates: { canonical, languages },
     openGraph: {
       type: "website",
       url: canonical,

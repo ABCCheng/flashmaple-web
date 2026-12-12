@@ -15,15 +15,17 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { HomeLanguageMenu } from "./components/HomeLanguageMenu";
+import { HomePreferenceMenus } from "./components/HomePreferenceMenus";
 import { HomeFaq } from "./components/HomeFaq";
-import { HomeChangelog } from "./components/HomeChangelog";
+import { HomeHeadlines } from "./components/HomeHeadlines";
 import { HomeNavMenu } from "./components/HomeNavMenu";
+import { HomeRegionName, HomeRegionProvider, HomeTopStory } from "./components/HomeRegion";
 import { HomeRevealObserver } from "./components/HomeRevealObserver";
 import { HomeSurfaceScope } from "./components/HomeSurfaceScope";
 import { HomeThemeChrome } from "./components/HomeThemeChrome";
 import { HomeThemeToggle } from "./components/HomeThemeToggle";
 import { Button } from "@/components/ui/button";
+import { fetchHomeHeadlines } from "@/lib/api/news-server";
 import { dictionaries, homePath, localizePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { PUBLIC_SITE_URL, SITE_NAME } from "@/lib/site";
 import { GitHubMark, RedbookMark, XMark } from "@/lib/social-icons";
@@ -36,9 +38,11 @@ const faqOrder = [0, 3, 1, 4, 2, 5] as const;
 const discoverMoreHref = "https://www.effortgo.xyz";
 
 export async function HomePage({ locale }: { locale: Locale }) {
+  const headlines = await fetchHomeHeadlines(locale);
   const dictionary = dictionaries[locale];
   const copy = dictionary.homePage;
   const canonicalPath = homePath("/", locale);
+  const changelogHref = homePath("/changelog", locale);
   const appHref = localizePath("/", locale);
   const tagline = copy.title.match(/^(.*?)\s+[-—]\s+(.*)$/)?.[2] ?? copy.footer;
   const orderedFaq = faqOrder.map((index) => copy.faq[index]);
@@ -47,7 +51,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
     "@type": "WebSite",
     name: SITE_NAME,
     description: copy.intro,
-    url: `${PUBLIC_SITE_URL}${canonicalPath === "/" ? "" : canonicalPath}`,
+    url: new URL(canonicalPath, PUBLIC_SITE_URL).href,
     inLanguage: locale,
   };
   const appJsonLd = {
@@ -65,61 +69,66 @@ export async function HomePage({ locale }: { locale: Locale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd).replace(/</g, "\\u003c") }} />
       <HomeSurfaceScope />
-      <main className="relative min-h-screen overflow-x-clip bg-transparent text-foreground">
+      <main lang={locale} className="relative min-h-screen overflow-x-clip bg-transparent text-foreground">
         <HomeRevealObserver instanceKey={locale} />
 
-        <HomeThemeChrome>
-          <header className="app-top-chrome sticky top-0 z-40 bg-transparent pb-2 pt-(--app-safe-header-top) md:py-[1.35rem]">
-            <nav className={`${container} flex h-10 items-center justify-between gap-3 lg:gap-4`} aria-label="Main navigation">
-              <Link href={homePath("/", locale)} className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-xl font-bold tracking-[-0.04em] text-[#d3001c] dark:text-white" aria-label="FlashMaple home">
-                <span className="grid size-10 place-items-center overflow-hidden rounded-[var(--radius-lg)] bg-[#d3001c]"><Image src="/logo.svg" alt="" width={40} height={40} /></span>
-                <span>FlashMaple</span>
-              </Link>
+        <HomeRegionProvider key={locale} locale={locale} initialHeadlines={headlines}>
+          <HomeThemeChrome>
+            <header className="app-top-chrome sticky top-0 z-40 bg-transparent pb-2 pt-(--app-safe-header-top) md:py-[1.35rem]">
+              <nav className={`${container} flex h-10 items-center justify-between gap-2 sm:gap-3 lg:gap-4`} aria-label="Main navigation">
+                <Link href={homePath("/", locale)} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-lg font-bold tracking-[-0.04em] text-[#d3001c] min-[390px]:gap-2.5 min-[390px]:text-xl dark:text-white" aria-label="FlashMaple home">
+                  <span className="grid size-10 place-items-center overflow-hidden rounded-[var(--radius-lg)] bg-[#d3001c]"><Image src="/logo.svg" alt="" width={40} height={40} /></span>
+                  <span className="max-[360px]:hidden">FlashMaple</span>
+                </Link>
 
-              <div className="ml-8 mr-auto hidden min-w-0 items-center gap-5 text-base font-bold text-muted-foreground xl:flex">
-                <a className={navLinkClass} href="#overview">{copy.featuresKicker}</a>
-                <a className={navLinkClass} href="#faq">{copy.faqNav}</a>
-                <a className={navLinkClass} href="#changelog">{copy.changelogNav}</a>
-                <a className={navLinkClass} href={discoverMoreHref} target="_blank" rel="noreferrer">{copy.discoverMoreNav}</a>
+                <div className="ml-8 mr-auto hidden min-w-0 items-center gap-5 text-base font-bold text-muted-foreground xl:flex">
+                  <a className={navLinkClass} href="#overview">{copy.featuresKicker}</a>
+                  <a className={navLinkClass} href="#faq">{copy.faqNav}</a>
+                  <Link className={navLinkClass} href={changelogHref} prefetch={false}>{copy.changelogNav}</Link>
+                  <a className={navLinkClass} href={discoverMoreHref} target="_blank" rel="noreferrer">{copy.discoverMoreNav}</a>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1 min-[390px]:gap-2">
+                  <HomePreferenceMenus />
+                  <HomeThemeToggle label={copy.themeLabel} />
+                  <Button asChild className="hidden h-10 rounded-full px-4 xl:inline-flex">
+                    <Link href={appHref}>
+                      {copy.launchApp}<ArrowUpRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                  <HomeNavMenu
+                    overviewLabel={copy.featuresKicker}
+                    faqLabel={copy.faqNav}
+                    changelogLabel={copy.changelogNav}
+                    changelogHref={changelogHref}
+                    discoverMoreLabel={copy.discoverMoreNav}
+                    discoverMoreHref={discoverMoreHref}
+                    launchLabel={copy.launchApp}
+                    appHref={appHref}
+                  />
+                </div>
+              </nav>
+            </header>
+          </HomeThemeChrome>
+
+          <section className={`${container} grid justify-items-center gap-10 pt-8 lg:grid-cols-[1.1fr_0.9fr] lg:justify-items-stretch`}>
+            <div className="relative z-10 w-full min-w-0 max-w-xl text-center lg:text-left">
+              <HeroTitle title={copy.title} />
+              <p className="mx-auto mt-6 max-w-lg text-left text-base leading-7 text-muted-foreground sm:text-lg lg:mx-0">{copy.intro}</p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-5 lg:justify-start">
+                <Link className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-extrabold text-white shadow-xl shadow-primary/25 transition hover:-translate-y-0.5" href={appHref}>{copy.getStarted}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+                <a className="inline-flex items-center gap-1.5 text-sm font-extrabold text-foreground transition hover:text-primary" href="#overview">{copy.explore}<ArrowDownRight className="size-4" aria-hidden="true" /></a>
               </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <HomeLanguageMenu locale={locale} />
-                <HomeThemeToggle label={copy.themeLabel} />
-                <Button asChild className="hidden h-10 rounded-full px-4 xl:inline-flex">
-                  <Link href={appHref}>
-                    {copy.launchApp}<ArrowUpRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-                <HomeNavMenu
-                  overviewLabel={copy.featuresKicker}
-                  faqLabel={copy.faqNav}
-                  changelogLabel={copy.changelogNav}
-                  discoverMoreLabel={copy.discoverMoreNav}
-                  discoverMoreHref={discoverMoreHref}
-                  launchLabel={copy.launchApp}
-                  appHref={appHref}
-                />
-              </div>
-            </nav>
-          </header>
-        </HomeThemeChrome>
-
-        <section className={`${container} grid items-start justify-items-center gap-10 pb-16 pt-8 lg:min-h-[520px] lg:grid-cols-[1.1fr_0.9fr] lg:justify-items-stretch lg:gap-10 lg:pb-4`}>
-          <div className="relative z-10 w-full min-w-0 max-w-xl text-center lg:text-left">
-            <HeroTitle title={copy.title} />
-            <p className="mx-auto mt-6 max-w-lg text-left text-base leading-7 text-muted-foreground sm:text-lg lg:mx-0">{copy.intro}</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-5 lg:justify-start">
-              <Link className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-extrabold text-white shadow-xl shadow-primary/25 transition hover:-translate-y-0.5" href={appHref}>{copy.getStarted}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
-              <a className="inline-flex items-center gap-1.5 text-sm font-extrabold text-foreground transition hover:text-primary" href="#overview">{copy.explore}<ArrowDownRight className="size-4" aria-hidden="true" /></a>
             </div>
-          </div>
-          <HeroSignalPanel copy={copy} />
-        </section>
+            <HeroSignalPanel copy={copy} />
+          </section>
 
-        <section className={`${container} grid grid-cols-2 gap-3 lg:grid-cols-4`} aria-label="FlashMaple at a glance">
-          {copy.metrics.map((metric, index) => <MetricCard key={metric.label} metric={metric} index={index} />)}
-        </section>
+          <section className={`${container} grid grid-cols-2 gap-3 py-16 lg:grid-cols-4`} aria-label="FlashMaple at a glance">
+            {copy.metrics.map((metric, index) => <MetricCard key={metric.label} metric={metric} index={index} />)}
+          </section>
+
+          <HomeHeadlines className={container} />
+        </HomeRegionProvider>
 
         <section className={`${container} pb-0 pt-20 sm:pt-28`}>
           <h2 className="mb-8 scroll-mt-[calc(var(--app-safe-header-top)+4rem)] text-3xl font-extrabold leading-tight tracking-[-0.05em] sm:mb-10 sm:text-4xl md:scroll-mt-24" id="overview">{copy.featuresKicker}</h2>
@@ -133,18 +142,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
           <HomeFaq items={orderedFaq} />
         </section>
 
-        <section className={`${container} pb-20 sm:pb-28`}>
-          <h2 className="mb-8 scroll-mt-[calc(var(--app-safe-header-top)+4rem)] text-3xl font-extrabold leading-tight tracking-[-0.05em] sm:mb-10 sm:text-4xl md:scroll-mt-24" id="changelog">{copy.changelogNav}</h2>
-          <HomeChangelog earlierReleasesLabel={copy.changelogEarlierReleases} />
-        </section>
-
         <footer className={`${container} flex min-h-28 flex-col items-center justify-center gap-5 border-t border-border py-7 text-center text-muted-foreground sm:flex-row sm:justify-between sm:text-left`}>
           <div className="inline-flex items-center gap-2.5"><span className="grid size-10 place-items-center overflow-hidden rounded-[var(--radius-lg)] bg-[#d3001c]"><Image src="/logo.svg" alt="" width={40} height={40} /></span><div className="grid gap-0.5 text-left"><strong className="text-sm text-[#d3001c] dark:text-white">FlashMaple</strong><span className="text-[0.65rem]">{tagline}</span></div></div>
           <div className="grid justify-items-center gap-2 text-xs sm:justify-items-end">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-bold sm:justify-end">
-              <Link className="hover:text-primary" href={`${appHref}/about?panel=app`}>{dictionary.profile.menu.aboutApp}</Link>
-              <Link className="hover:text-primary" href={`${appHref}/about?panel=privacy`}>{copy.privacyNav}</Link>
-              <Link className="hover:text-primary" href={`${appHref}/about?panel=terms`}>{copy.termsNav}</Link>
+              <Link className="hover:text-primary" href={homePath("/about", locale)}>{dictionary.profile.menu.aboutApp}</Link>
+              <Link className="hover:text-primary" href={homePath("/privacy", locale)}>{copy.privacyNav}</Link>
+              <Link className="hover:text-primary" href={homePath("/terms", locale)}>{copy.termsNav}</Link>
               <Link className="hover:text-primary" href={`${appHref}/about?panel=feedback`}>{dictionary.profile.menu.feedback}</Link>
             </div>
             <div className="flex items-center gap-3 text-[0.65rem]">
@@ -170,7 +174,7 @@ function HeroTitle({ title }: { title: string }) {
     <h1 className={`${englishDescriptor ? "max-w-[13ch]" : "max-w-full"} mx-auto text-[clamp(2.35rem,4.3vw,4.2rem)] font-extrabold leading-none tracking-[-0.065em] lg:mx-0`}>
       {englishDescriptor ? (
         <>
-          <span className="block whitespace-nowrap">{englishDescriptor[1]}</span>
+          <span className="block whitespace-nowrap">{englishDescriptor[1]}</span>{" "}
           <span className="block">{englishDescriptor[2].trim()}</span>
         </>
       ) : chineseDescriptor ? (
@@ -190,9 +194,25 @@ function HeroSignalPanel({ copy }: { copy: HomeContent }) {
     <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(color-mix(in_srgb,var(--foreground)_8%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--foreground)_8%,transparent)_1px,transparent_1px)] [background-size:2.5rem_2.5rem] [mask-image:radial-gradient(circle_at_center,black,transparent_76%)]" />
     <div className="absolute left-1/2 top-1/2 size-52 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-foreground/15 [transform:translate(-50%,-50%)_rotate(-22deg)] sm:size-80" /><div className="absolute left-1/2 top-1/2 h-44 w-72 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-foreground/15 [transform:translate(-50%,-50%)_rotate(24deg)] sm:h-64 sm:w-[28rem]" />
     <div className="absolute inset-[8%_11%] rotate-[-8deg] opacity-70"><span className="absolute left-[5%] top-[26%] h-px w-3/4 rotate-[18deg] bg-gradient-to-r from-transparent via-sky-400/80 to-primary/40" /><span className="absolute left-[20%] top-[52%] h-px w-[70%] rotate-[-17deg] bg-gradient-to-r from-transparent via-sky-400/80 to-primary/40" /><span className="absolute left-[10%] top-[66%] h-px w-[84%] rotate-[31deg] bg-gradient-to-r from-transparent via-sky-400/80 to-primary/40" /><i className="absolute left-[18%] top-[31%] size-2 rounded-full border-2 border-sky-400 bg-background shadow-[0_0_0_5px_rgb(56_189_248_/_18%),0_0_20px_rgb(56_189_248_/_60%)]" /><i className="absolute left-[71%] top-[44%] size-2 rounded-full border-2 border-primary bg-background shadow-[0_0_0_5px_rgb(211_0_28_/_18%),0_0_20px_rgb(211_0_28_/_60%)]" /><i className="absolute left-[36%] top-[67%] size-2 rounded-full border-2 border-sky-400 bg-background" /></div>
-    <div className="absolute left-[8%] top-[19%] z-10 w-[68%] rounded-2xl border border-border bg-card/90 p-3.5 text-card-foreground shadow-2xl backdrop-blur-xl sm:left-[17%] sm:top-[20%]"><div className="flex items-center gap-2 text-[0.62rem] tracking-[0.08em] text-muted-foreground"><span className="size-1.5 rounded-full bg-lime-500 shadow-[0_0_0_4px_rgb(132_204_22_/_15%)]" />{copy.liveLabel}<span className="ml-auto">09:42</span></div><div className="mt-4 text-xl font-extrabold tracking-[-0.06em] sm:text-3xl">Good morning, Toronto.</div><p className="my-2.5 text-[0.72rem] text-muted-foreground">6 stories · 2 transit alerts · 1 new briefing</p><div className="flex h-10 items-end gap-1.5">{[45, 75, 56, 100, 68].map((height) => <i className="block w-2 rounded-full bg-gradient-to-b from-primary/50 to-primary" style={{ height: `${height}%` }} key={height} />)}</div></div>
-    <div className="absolute right-[5%] top-[6%] z-10 flex items-center gap-2 rounded-xl border border-border bg-card/90 px-3 py-2 text-card-foreground shadow-xl backdrop-blur-xl sm:right-[10%] sm:top-[10%]"><BellRing className="size-4 text-primary" /><div className="grid gap-0.5"><small className="text-[0.58rem] text-muted-foreground">{copy.pushLabel}</small><strong className="text-xs">New local update</strong></div><span className="ml-1 text-[0.58rem] font-bold text-lime-600">now</span></div>
-    <div className="absolute bottom-[12%] right-[5%] z-10 flex w-[68%] items-center gap-2.5 rounded-xl border border-border bg-card/90 p-3 text-card-foreground shadow-xl backdrop-blur-xl sm:bottom-[17%] sm:right-[7%] sm:w-3/5"><span className="grid size-8 place-items-center rounded-lg bg-sky-500/15 text-sky-500"><Newspaper className="size-4" /></span><div className="grid gap-0.5"><small className="text-[0.58rem] text-muted-foreground">{copy.topStory}</small><strong className="text-xs">Across the city, today</strong></div><ArrowUpRight className="ml-auto size-4 text-primary" /></div>
+    <div className="absolute left-[8%] top-[19%] z-10 w-[68%] rounded-2xl border border-border bg-card/90 p-3.5 text-card-foreground shadow-2xl backdrop-blur-xl sm:left-[17%] sm:top-[20%]">
+      <div className="flex items-center gap-2 text-[0.62rem] tracking-[0.08em] text-muted-foreground">
+        <span className="size-1.5 rounded-full bg-lime-500 shadow-[0_0_0_4px_rgb(132_204_22_/_18%)]" />
+        {copy.liveLabel}
+      </div>
+      <div className="mt-4 truncate text-xl font-extrabold tracking-tight sm:text-3xl"><HomeRegionName /></div>
+      <p className="my-2.5 text-[0.72rem] text-muted-foreground">{copy.features[0].tags.join(" · ")}</p>
+      <div className="flex h-10 items-end gap-1.5">
+        {[45, 75, 56, 100, 68].map((height) => <i className="block w-2 rounded-full bg-gradient-to-b from-primary/50 to-primary" style={{ height: `${height}%` }} key={height} />)}
+      </div>
+    </div>
+    <div className="absolute right-[5%] top-[6%] z-10 flex items-center gap-2 rounded-xl border border-border bg-card/90 px-3 py-2 text-card-foreground shadow-xl backdrop-blur-xl sm:right-[10%] sm:top-[10%]">
+      <BellRing className="size-4 text-primary" />
+      <div className="grid gap-0.5">
+        <small className="text-[0.58rem] text-muted-foreground">{copy.pushLabel}</small>
+        <strong className="text-xs">{copy.features[0].tags[1]}</strong>
+      </div>
+    </div>
+    <HomeTopStory />
     <div className="absolute bottom-[5%] left-[5%] z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3 py-2 text-[0.59rem] font-bold text-card-foreground backdrop-blur-xl sm:bottom-[7%] sm:left-[7%]"><Languages className="size-3.5 text-sky-500" /><span>EN</span><span>中文</span><span>FR</span></div><div className="absolute right-[5%] top-[43%] z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3 py-2 text-[0.59rem] font-bold text-card-foreground backdrop-blur-xl sm:right-[8%]"><Globe2 className="size-3.5 text-sky-500" />Canada / 07</div>
   </div>;
 }

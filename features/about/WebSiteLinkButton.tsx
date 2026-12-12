@@ -4,10 +4,10 @@ import Image from "next/image";
 const FLASHMAPLE_URL = "/";
 const EFFORTGO_URL = "https://www.effortgo.xyz";
 
-export function FlashMapleLinkButton({ className }: { className?: string }) {
+export function FlashMapleLinkButton({ className, href = FLASHMAPLE_URL }: { className?: string; href?: string }) {
   return (
     <a
-      href={FLASHMAPLE_URL}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={cn("inline whitespace-nowrap text-primary hover:underline", className)}

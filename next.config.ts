@@ -47,6 +47,12 @@ const nextConfig: NextConfig = {
         })),
     ];
   },
+  async redirects() {
+    return [
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/changelog", destination: "/en/changelog", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       {

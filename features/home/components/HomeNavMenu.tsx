@@ -17,6 +17,7 @@ type HomeNavMenuProps = {
   overviewLabel: string;
   faqLabel: string;
   changelogLabel: string;
+  changelogHref: string;
   discoverMoreLabel: string;
   discoverMoreHref: string;
   launchLabel: string;
@@ -27,6 +28,7 @@ export function HomeNavMenu({
   overviewLabel,
   faqLabel,
   changelogLabel,
+  changelogHref,
   discoverMoreLabel,
   discoverMoreHref,
   launchLabel,
@@ -52,7 +54,7 @@ export function HomeNavMenu({
         <div className={cn(headerMenuSurfaceClass, "w-56", appZIndex.menu)} role="menu">
           <a className={cn(headerMenuItemClass, "whitespace-nowrap")} href="#overview" role="menuitem" onClick={() => setOpen(false)}>{overviewLabel}</a>
           <a className={cn(headerMenuItemClass, "whitespace-nowrap")} href="#faq" role="menuitem" onClick={() => setOpen(false)}>{faqLabel}</a>
-          <a className={cn(headerMenuItemClass, "whitespace-nowrap")} href="#changelog" role="menuitem" onClick={() => setOpen(false)}>{changelogLabel}</a>
+          <Link className={cn(headerMenuItemClass, "whitespace-nowrap")} href={changelogHref} prefetch={false} role="menuitem" onClick={() => setOpen(false)}>{changelogLabel}</Link>
           <a className={cn(headerMenuItemClass, "whitespace-nowrap")} href={discoverMoreHref} target="_blank" rel="noreferrer" role="menuitem" onClick={() => setOpen(false)}>{discoverMoreLabel}</a>
           <Link className={cn(headerMenuItemClass, "whitespace-nowrap font-semibold text-primary")} href={appHref} role="menuitem" onClick={() => setOpen(false)}>{launchLabel}</Link>
         </div>

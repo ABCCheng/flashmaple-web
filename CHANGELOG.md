@@ -6,11 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 This changelog is maintained in English.
 
-## [6.2.4] - 2026-12-11
+## [7.0.0] - 2026-12-11
+
+### Added
+
+- Choose from seven cities on the homepage to see up to three local stories with relative timestamps.
+- Add standalone About, Privacy, Terms, and Change Log pages with localized titles and URLs in all 10 languages.
 
 ### Changed
 
-- Make the mobile share drawer more compact and add loading rings and slide animations.
+- Show the selected city and top story in the homepage preview and remember the same city in the app.
+- Expand the sitemap to 50 public URLs and link each page to its other language versions.
+- Refine the mobile share drawer’s height and button spacing, add slide animations, and show loading rings on the share buttons while images load.
 
 ## [6.2.3] - 2026-10-22
 

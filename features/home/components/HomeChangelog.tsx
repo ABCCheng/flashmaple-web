@@ -23,7 +23,9 @@ const CATEGORY_STYLES: Record<string, { icon: string; className: string }> = {
 };
 
 function formatReleaseTitle(title: string) {
-  return title.replace(/^\[([^\]]+)\](?:\([^)]+\))?/, "$1");
+  return title
+    .replace(/^\[([^\]]+)\](?:\([^)]+\))?/, "$1")
+    .replace(/\s+-\s+(\d{4}-\d{2}-\d{2})$/, " · $1");
 }
 
 function parseChangelog(markdown: string): ChangelogRelease[] {
@@ -41,7 +43,7 @@ function parseChangelog(markdown: string): ChangelogRelease[] {
       continue;
     }
 
-    // The document preamble is useful in CHANGELOG.md, but not on the home page.
+    // Skip the Markdown preamble before the first release.
     if (!currentRelease || !line) {
       index += 1;
       continue;
@@ -121,7 +123,7 @@ function ReleaseDetails({
         <span className="inline-flex items-center gap-2.5"><span aria-hidden="true">🚀</span><span>{renderInlineMarkdown(formatReleaseTitle(release.title))}</span></span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/release:rotate-180" />
       </summary>
-      <div className={`${constrainContent ? "max-h-112 overflow-y-auto " : ""}border-t border-border/70 px-5 pb-6 pt-5 sm:px-7`}>
+      <div lang="en" className={`${constrainContent ? "max-h-112 overflow-y-auto " : ""}border-t border-border/70 px-5 pb-6 pt-5 sm:px-7`}>
         {release.blocks.map(renderBlock)}
       </div>
     </details>
@@ -137,7 +139,7 @@ export async function HomeChangelog({ earlierReleasesLabel }: { earlierReleasesL
   const earlierReleases = releases.slice(VISIBLE_RELEASE_COUNT);
 
   return (
-    <div data-home-reveal className="overflow-hidden rounded-2xl border border-border bg-card/60 shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card/60 shadow-sm">
       {visibleReleases.map((release, index) => (
         <ReleaseDetails initiallyOpen={index === 0} key={release.title} release={release} />
       ))}
